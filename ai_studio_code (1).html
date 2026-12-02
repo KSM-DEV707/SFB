@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIXEL SMASH ULTIMATE - MARIO vs PAC-MAN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/DungGeunMo.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0d0e15;
+      --panel-bg: #181a28;
+      --border-light: #4d537a;
+      --accent-gold: #ffcc00;
+      --accent-red: #ff3b5c;
+      --accent-blue: #38b6ff;
+      --accent-green: #39e75f;
+      --text-main: #f4f4f8;
+      --pixel-font: 'Press Start 2P', 'DungGeunMo', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--pixel-font);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    #app-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      height: 100%;
+      max-height: 700px;
+      background: #11131f;
+      border: 4px solid #353954;
+      box-shadow: 0 0 0 4px #07080d, 0 20px 50px rgba(0,0,0,0.8);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .crt-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%,
+        rgba(0, 0, 0, 0.2) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+    }
+    body.crt-enabled .crt-overlay { display: block; }
+
+    .pixel-btn {
+      font-family: var(--pixel-font);
+      background: #2b304d;
+      color: #fff;
+      border: 3px solid #6973a8;
+      box-shadow: inset -3px -3px 0 #171a2b, inset 3px 3px 0 #464e7a, 0 4px 0 #0a0b12;
+      padding: 10px 16px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform 0.05s;
+      text-transform: uppercase;
+    }
+    .pixel-btn:hover { background: #373e63; border-color: var(--accent-gold); }
+    .pixel-btn:active {
+      transform: translateY(3px);
+      box-shadow: inset -2px -2px 0 #171a2b, 0 1px 0 #0a0b12;
+    }
+    .pixel-btn.primary {
+      background: #c92a42;
+      border-color: #ff6b81;
+      box-shadow: inset -3px -3px 0 #7a1424, inset 3px 3px 0 #ff5972, 0 4px 0 #0a0b12;
+    }
+    .pixel-btn.primary:hover { background: #e0314b; }
+    .pixel-btn.gold {
+      background: #d99b00;
+      color: #111;
+      border-color: #ffe066;
+      box-shadow: inset -3px -3px 0 #8a6200, inset 3px 3px 0 #fff099, 0 4px 0 #0a0b12;
+    }
+    .pixel-btn.blue {
+      background: #1b76c2;
+      border-color: #66b8ff;
+      box-shadow: inset -3px -3px 0 #0e4370, inset 3px 3px 0 #4da8ff, 0 4px 0 #0a0b12;
+    }
+    .pixel-btn.active-diff {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent-gold);
+    }
+
+    .pixel-input {
+      font-family: var(--pixel-font);
+      background: #0b0c14;
+      color: #fff;
+      border: 3px solid #495075;
+      padding: 10px 12px;
+      font-size: 12px;
+      outline: none;
+      width: 100%;
+    }
+    .pixel-input:focus { border-color: var(--accent-gold); }
+
+    #top-bar {
+      height: 44px;
+      background: #151726;
+      border-bottom: 3px solid #353954;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 14px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 13px;
+      color: var(--accent-gold);
+      text-shadow: 2px 2px 0 #8f1d2c;
+      letter-spacing: 1px;
+    }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .user-badge {
+      font-size: 11px;
+      color: var(--accent-green);
+      background: #0b0d17;
+      padding: 6px 10px;
+      border: 2px solid #2e3452;
+    }
+
+    .screen {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      position: relative;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .screen.active { display: flex; }
+
+    /* 1. 로그인 / 회원가입 */
+    #auth-screen {
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, #1d2138 0%, #0d0e15 80%);
+      padding: 20px;
+    }
+    .auth-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--panel-bg);
+      border: 4px solid #4b527a;
+      padding: 26px;
+      box-shadow: 8px 8px 0 #06070a;
+    }
+    .auth-tabs {
+      display: flex;
+      margin-bottom: 18px;
+      border-bottom: 3px solid #353954;
+    }
+    .auth-tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #8b92b8;
+    }
+    .auth-tab.active {
+      color: var(--accent-gold);
+      background: #23273d;
+      border-top: 3px solid var(--accent-gold);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      color: #aeb5db;
+      margin-bottom: 6px;
+    }
+    .auth-msg {
+      font-size: 10.5px;
+      min-height: 18px;
+      margin-bottom: 10px;
+      color: var(--accent-red);
+      line-height: 1.5;
+    }
+
+    /* 2. 로비 */
+    #lobby-screen {
+      padding: 24px;
+      background: linear-gradient(180deg, #141729 0%, #0e101c 100%);
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .hero-banner { text-align: center; margin-bottom: 6px; }
+    .hero-banner h1 {
+      font-size: 26px;
+      margin: 0 0 8px 0;
+      color: #fff;
+      text-shadow: 4px 4px 0 #d92543, -2px -2px 0 #1b76c2;
+    }
+    .hero-banner p { font-size: 12px; color: #9ba3cc; margin: 0; }
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 860px;
+    }
+    .lobby-card {
+      background: var(--panel-bg);
+      border: 4px solid #3f4569;
+      padding: 20px;
+      box-shadow: 6px 6px 0 #07080d;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lobby-card h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--accent-gold);
+      border-bottom: 2px solid #353954;
+      padding-bottom: 10px;
+    }
+
+    /* 3. 캐릭터 선택 */
+    #char-select-screen {
+      padding: 16px 20px;
+      align-items: center;
+      justify-content: space-between;
+      background: #121421;
+    }
+    .char-grid {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      margin: 6px 0;
+    }
+    .char-card {
+      width: 280px;
+      background: #1c2036;
+      border: 4px solid #495078;
+      padding: 14px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s;
+      text-align: center;
+    }
+    .char-card:hover { transform: translateY(-4px); border-color: #fff; }
+    .char-card.selected-p1 { border-color: var(--accent-red); box-shadow: 0 0 0 3px var(--accent-red); }
+    .char-card.selected-p2 { border-color: var(--accent-blue); box-shadow: 0 0 0 3px var(--accent-blue); }
+    .char-card.selected-both {
+      border-color: var(--accent-gold);
+      box-shadow: -4px 0 0 var(--accent-red), 4px 0 0 var(--accent-blue);
+    }
+    .char-preview-canvas {
+      background: #0c0e17;
+      border: 3px solid #2f3554;
+      image-rendering: pixelated;
+      margin-bottom: 8px;
+    }
+    .char-name { font-size: 16px; margin-bottom: 6px; color: var(--accent-gold); }
+    .char-desc { font-size: 10.5px; color: #b5bce0; line-height: 1.6; text-align: left; }
+    .p-tag {
+      position: absolute;
+      top: -12px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .p1-tag { left: 10px; background: var(--accent-red); color: #fff; }
+    .p2-tag { right: 10px; background: var(--accent-blue); color: #fff; }
+
+    .cpu-diff-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #181b2e;
+      border: 3px solid #3f4569;
+      padding: 8px 14px;
+      font-size: 11px;
+    }
+
+    /* 4. 게임 화면 + 하단 능력 & 키 바 */
+    #game-screen {
+      background: #000;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    #game-stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: #000;
+    }
+    #game-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    #smash-hud {
+      position: absolute;
+      bottom: 10px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+      padding: 0 40px;
+    }
+    .hud-player {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(13, 15, 25, 0.88);
+      border: 3px solid #484f75;
+      padding: 6px 14px;
+      min-width: 240px;
+      box-shadow: 4px 4px 0 rgba(0,0,0,0.8);
+    }
+    .hud-player.p1 { border-bottom: 5px solid var(--accent-red); }
+    .hud-player.p2 { border-bottom: 5px solid var(--accent-blue); }
+    .hud-info { flex: 1; }
+    .hud-name { font-size: 10.5px; color: #cbd2f5; margin-bottom: 4px; }
+    .hud-stocks { display: flex; gap: 6px; margin-top: 4px; }
+    .stock-dot {
+      width: 11px;
+      height: 11px;
+      border: 2px solid #fff;
+      display: inline-block;
+    }
+    .hud-percent {
+      font-size: 24px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 3px 3px 0 #000;
+      min-width: 82px;
+      text-align: right;
+    }
+    #game-top-hud {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(13, 15, 25, 0.88);
+      border: 3px solid #484f75;
+      padding: 5px 14px;
+      font-size: 11px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      z-index: 10;
+    }
+    #game-banner {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 46px;
+      color: var(--accent-gold);
+      text-shadow: 6px 6px 0 #c92a42, -3px -3px 0 #000;
+      pointer-events: none;
+      display: none;
+      z-index: 30;
+      text-align: center;
+    }
+
+    /* 화면 최하단: 내가 쓸 수 있는 능력 및 키 안내 */
+    #ability-bar {
+      background: #10121f;
+      border-top: 3px solid #444b73;
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px 14px;
+      flex-shrink: 0;
+      z-index: 25;
+    }
+    .ability-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #1b1f36;
+      border: 2px solid #373f66;
+      padding: 4px 8px;
+      font-size: 10px;
+      color: #dbe1ff;
+    }
+    .ability-key {
+      background: var(--accent-gold);
+      color: #111;
+      padding: 2px 5px;
+      font-size: 9.5px;
+      font-weight: bold;
+      border: 1px solid #fff3b0;
+    }
+    .ability-key.spec { background: #38b6ff; color: #09121f; border-color: #99d4ff; }
+    .ability-key.smash { background: #ff3b5c; color: #fff; border-color: #ff99aa; }
+    .ability-key.def { background: #39e75f; color: #091c0e; border-color: #a3f7b5; }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 12, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: var(--panel-bg);
+      border: 4px solid #596291;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 10px 10px 0 #040508;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 3px solid #353954;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-header h3 { margin: 0; color: var(--accent-gold); font-size: 15px; }
+
+    .keybind-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .keybind-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #10121d;
+      border: 2px solid #2f3554;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+    .key-btn {
+      font-family: var(--pixel-font);
+      background: #2b304d;
+      color: var(--accent-gold);
+      border: 2px solid #636ca1;
+      padding: 5px 10px;
+      font-size: 10px;
+      cursor: pointer;
+      min-width: 82px;
+      text-align: center;
+    }
+    .key-btn.listening {
+      background: var(--accent-red);
+      color: #fff;
+      border-color: #fff;
+      animation: blink 0.6s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.6; } }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 2px solid #262a42;
+      font-size: 12px;
+    }
+    .controls-guide {
+      font-size: 10px;
+      color: #9ba3cc;
+      background: #0e101a;
+      padding: 10px;
+      border: 2px solid #2d324d;
+      line-height: 1.7;
+    }
+  </style>
+</head>
+<body class="crt-enabled">
+
+<div id="app-wrapper">
+  <div class="crt-overlay"></div>
+
+  <!-- 상단 네비게이션 -->
+  <header id="top-bar">
+    <div class="brand-title">★ PIXEL SMASH ULTIMATE ★</div>
+    <div class="top-actions">
+      <span id="user-display" class="user-badge">GUEST</span>
+      <button class="pixel-btn" style="padding:6px 10px; font-size:10px;" onclick="openModal('firebase-modal')">FIREBASE 설정</button>
+      <button class="pixel-btn" style="padding:6px 10px; font-size:10px;" onclick="openModal('settings-modal')">⚙ 설정 / 키세팅</button>
+      <button id="btn-logout" class="pixel-btn primary" style="padding:6px 10px; font-size:10px; display:none;" onclick="handleLogout()">로그아웃</button>
+    </div>
+  </header>
+
+  <!-- 1. 로그인 / 회원가입 화면 -->
+  <section id="auth-screen" class="screen active">
+    <div class="auth-box">
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="font-size:18px; color:var(--accent-gold); margin-bottom:6px;">SMASH ACCOUNT</div>
+        <div style="font-size:10px; color:#8e96bd;">Firebase Auth (mario-7c09c) 연결됨</div>
+      </div>
+
+      <div class="auth-tabs">
+        <div id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">로그인</div>
+        <div id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">회원가입</div>
+      </div>
+
+      <div id="auth-nickname-group" class="form-group" style="display:none;">
+        <label>닉네임 (파이터 이름)</label>
+        <input id="auth-nickname" type="text" class="pixel-input" placeholder="예: MARIO_PRO" maxlength="12" />
+      </div>
+
+      <div class="form-group">
+        <label>이메일</label>
+        <input id="auth-email" type="email" class="pixel-input" placeholder="player@pixel.com" />
+      </div>
+
+      <div class="form-group">
+        <label>비밀번호 (6자 이상)</label>
+        <input id="auth-password" type="password" class="pixel-input" placeholder="******" />
+      </div>
+
+      <div id="auth-msg" class="auth-msg"></div>
+
+      <button id="btn-auth-submit" class="pixel-btn primary" style="width:100%; margin-bottom:10px;" onclick="handleAuthSubmit()">로그인하기</button>
+
+      <div style="text-align:center; margin:12px 0; font-size:10px; color:#6b739c;">── 또는 ──</div>
+
+      <button class="pixel-btn blue" style="width:100%;" onclick="enterOfflineMode()">
+        오프라인 / 로컬 대전 바로 시작
+      </button>
+      <div id="fb-status-hint" style="margin-top:10px; font-size:10px; color:#8e96bd; text-align:center; line-height:1.5;"></div>
+    </div>
+  </section>
+
+  <!-- 2. 로비 & 모드 선택 화면 -->
+  <section id="lobby-screen" class="screen">
+    <div class="hero-banner">
+      <h1>MARIO vs PAC-MAN</h1>
+      <p>고전 8-BIT 도트 · % 넉백 시스템 · 슈퍼 스매시브라더스 얼티밋 스타일</p>
+    </div>
+
+    <div class="lobby-grid">
+      <div class="lobby-card">
+        <h2>🕹 아케이드 / 로컬 대전</h2>
+        <div style="font-size:11px; color:#b8c0e6; line-height:1.6;">
+          서버 연결 없이 즉시 스매시 액션을 즐깁니다.<br>
+          • 1P VS CPU (난이도 조절 및 AI 복귀 지원)<br>
+          • 1P VS 2P (한 키보드 2인용 대전)
+        </div>
+        <button class="pixel-btn gold" onclick="startLocalSetup('cpu')">1P VS CPU 대전</button>
+        <button class="pixel-btn" onclick="startLocalSetup('local2p')">1P VS 2P 로컬 대전</button>
+      </div>
+
+      <div class="lobby-card">
+        <h2>🌐 온라인 멀티플레이어 (Firebase)</h2>
+        <div style="font-size:11px; color:#b8c0e6; line-height:1.6;">
+          Firebase Realtime Database로 친구와 실시간 대전!
+        </div>
+        <button id="btn-create-room" class="pixel-btn primary" onclick="createOnlineRoom()">방 만들기 (HOST)</button>
+        <div style="display:flex; gap:8px; margin-top:4px;">
+          <input id="join-room-code" class="pixel-input" placeholder="방 코드 (예: 4829)" maxlength="6" style="text-transform:uppercase;" />
+          <button class="pixel-btn blue" onclick="joinOnlineRoom()" style="white-space:nowrap;">입장</button>
+        </div>
+        <div id="online-status-msg" style="font-size:10px; color:var(--accent-gold); min-height:16px; line-height:1.5;"></div>
+      </div>
+    </div>
+
+    <div class="controls-guide" style="max-width:860px; width:100%;">
+      <strong style="color:var(--accent-gold);">[기본 조작법 - 스매시브라더스 얼티밋 방식]</strong>
+      전투 중 화면 최하단에 현재 내 캐릭터의 능력과 키 세팅이 항상 표시됩니다. 상단 <b>[설정 / 키세팅]</b>에서 언제든 키를 바꿀 수 있습니다.
+    </div>
+  </section>
+
+  <!-- 3. 캐릭터 선택 화면 (마리오 & 팩맨) -->
+  <section id="char-select-screen" class="screen">
+    <div style="text-align:center; width:100%;">
+      <h2 style="margin:4px 0; color:var(--accent-gold); font-size:20px;">FIGHTER SELECT (2 FIGHTERS)</h2>
+      <div id="select-mode-label" style="font-size:11px; color:#9ba3cc;">모드: 1P VS CPU</div>
+      <div id="room-code-banner" style="font-size:13px; color:var(--accent-green); margin-top:6px; display:none;"></div>
+    </div>
+
+    <div class="char-grid">
+      <div id="card-mario" class="char-card selected-p1" onclick="selectCharacter('mario')">
+        <div id="tag-mario-p1" class="p-tag p1-tag">P1</div>
+        <div id="tag-mario-p2" class="p-tag p2-tag" style="display:none;">P2</div>
+        <canvas id="preview-mario" class="char-preview-canvas" width="110" height="110"></canvas>
+        <div class="char-name">MARIO (마리오)</div>
+        <div class="char-desc">
+          타입: 올라운더 파이터<br>
+          • 스매시(S): 파이어 스매시<br>
+          • 위+필살기: 슈퍼 점프 펀치<br>
+          • 옆+필살기: 바운싱 파이어볼<br>
+          • 아래+필살기: 마리오 토네이도
+        </div>
+      </div>
+
+      <div id="card-pacman" class="char-card selected-p2" onclick="selectCharacter('pacman')">
+        <div id="tag-pacman-p1" class="p-tag p1-tag" style="display:none;">P1</div>
+        <div id="tag-pacman-p2" class="p-tag p2-tag">P2</div>
+        <canvas id="preview-pacman" class="char-preview-canvas" width="110" height="110"></canvas>
+        <div class="char-name">PAC-MAN (팩맨)</div>
+        <div class="char-desc">
+          타입: 스피드 & 트릭키 파이터<br>
+          • 스매시(S): 픽셀 고스트 소환<br>
+          • 위+필살기: 팩-점프 트램폴린<br>
+          • 옆+필살기: 파워 펠릿 대시<br>
+          • 아래+필살기: 소화전 스탬프
+        </div>
+      </div>
+    </div>
+
+    <div id="cpu-diff-panel" class="cpu-diff-box">
+      <span style="color:var(--accent-gold);">CPU 난이도:</span>
+      <button id="diff-easy" class="pixel-btn" style="padding:5px 10px; font-size:10px;" onclick="setCpuDifficulty('easy')">EASY (쉬움)</button>
+      <button id="diff-normal" class="pixel-btn blue active-diff" style="padding:5px 10px; font-size:10px;" onclick="setCpuDifficulty('normal')">NORMAL (보통)</button>
+      <button id="diff-hard" class="pixel-btn primary" style="padding:5px 10px; font-size:10px;" onclick="setCpuDifficulty('hard')">HARD (어려움)</button>
+    </div>
+
+    <div style="display:flex; gap:14px; align-items:center;">
+      <button class="pixel-btn" onclick="leaveToLobby()">← 뒤로</button>
+      <div id="p2-cpu-toggle-box" style="font-size:11px; color:#cbd2f5;">
+        상대 캐릭터: <button class="pixel-btn blue" style="padding:6px 10px; font-size:10px;" onclick="cycleOpponentChar()">상대 변경</button>
+      </div>
+      <button id="btn-start-match" class="pixel-btn primary" style="padding:11px 26px; font-size:14px;" onclick="launchMatch()">READY TO SMASH!</button>
+    </div>
+  </section>
+
+  <!-- 4. 실제 게임 플레이 화면 -->
+  <section id="game-screen" class="screen">
+    <div id="game-stage-wrap">
+      <div id="game-top-hud">
+        <span id="match-mode-badge" style="color:var(--accent-gold);">1P VS CPU</span>
+        <span id="match-timer">03:00</span>
+        <button class="pixel-btn" style="padding:4px 8px; font-size:9px;" onclick="quitMatch()">나가기</button>
+      </div>
+
+      <canvas id="game-canvas" width="960" height="500"></canvas>
+      <div id="game-banner">GO!</div>
+
+      <div id="smash-hud">
+        <div class="hud-player p1">
+          <div class="hud-info">
+            <div id="hud-p1-name" class="hud-name">P1 · MARIO</div>
+            <div id="hud-p1-stocks" class="hud-stocks"></div>
+          </div>
+          <div id="hud-p1-percent" class="hud-percent">0%</div>
+        </div>
+
+        <div class="hud-player p2">
+          <div class="hud-info">
+            <div id="hud-p2-name" class="hud-name">CPU · PAC-MAN</div>
+            <div id="hud-p2-stocks" class="hud-stocks"></div>
+          </div>
+          <div id="hud-p2-percent" class="hud-percent">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 화면 최하단: 내가 쓸 수 있는 능력 및 키 안내 -->
+    <div id="ability-bar"></div>
+  </section>
+</div>
+
+<!-- 설정 & 키 세팅 모달 -->
+<div id="settings-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>⚙ 게임 설정 및 키 세팅</h3>
+      <button class="pixel-btn primary" style="padding:5px 10px; font-size:10px;" onclick="closeModal('settings-modal')">닫기</button>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-size:12px; color:var(--accent-gold); margin-bottom:8px;">1P 키 프리셋 (빠른 적용)</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="pixel-btn blue" style="padding:6px 10px; font-size:10px;" onclick="applyPreset('wasd')">프리셋 A: WASD + J/K/L/U (추천)</button>
+        <button class="pixel-btn" style="padding:6px 10px; font-size:10px;" onclick="applyPreset('arrows')">프리셋 B: 방향키 + Z/X/C/Shift</button>
+      </div>
+    </div>
+
+    <div style="font-size:12px; color:#ff6b81; margin-bottom:6px;">1P 조작 키 (버튼을 누른 뒤 원하는 키를 입력하세요)</div>
+    <div id="p1-keybinds" class="keybind-grid"></div>
+
+    <div style="font-size:12px; color:#66b8ff; margin-bottom:6px;">2P 로컬 대전용 조작 키</div>
+    <div id="p2-keybinds" class="keybind-grid"></div>
+
+    <div style="font-size:12px; color:var(--accent-gold); margin-top:12px; margin-bottom:6px;">CPU 난이도 & 그래픽/사운드</div>
+    <div class="setting-row">
+      <span>CPU 난이도</span>
+      <div style="display:flex; gap:6px;">
+        <button id="set-diff-easy" class="pixel-btn" style="padding:4px 8px; font-size:9px;" onclick="setCpuDifficulty('easy')">EASY</button>
+        <button id="set-diff-normal" class="pixel-btn blue" style="padding:4px 8px; font-size:9px;" onclick="setCpuDifficulty('normal')">NORMAL</button>
+        <button id="set-diff-hard" class="pixel-btn primary" style="padding:4px 8px; font-size:9px;" onclick="setCpuDifficulty('hard')">HARD</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span>8-BIT 효과음 (SFX)</span>
+      <button id="toggle-sfx" class="pixel-btn" style="padding:5px 12px; font-size:10px;" onclick="toggleSetting('sfx')">ON</button>
+    </div>
+    <div class="setting-row">
+      <span>CRT 고전 모니터 스캔라인</span>
+      <button id="toggle-crt" class="pixel-btn" style="padding:5px 12px; font-size:10px;" onclick="toggleSetting('crt')">ON</button>
+    </div>
+    <div class="setting-row">
+      <span>타격 화면 흔들림 (Screen Shake)</span>
+      <button id="toggle-shake" class="pixel-btn" style="padding:5px 12px; font-size:10px;" onclick="toggleSetting('shake')">ON</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase 설정 모달 -->
+<div id="firebase-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <h3>🔥 Firebase 프로젝트 연결 설정</h3>
+      <button class="pixel-btn primary" style="padding:5px 10px; font-size:10px;" onclick="closeModal('firebase-modal')">닫기</button>
+    </div>
+    <p style="font-size:11px; color:#cbd2f5; line-height:1.6; margin-top:0;">
+      현재 <strong>mario-7c09c</strong> 프로젝트가 기본 연결되어 있습니다. 만약 Realtime Database를 아시아(싱가포르) 등 다른 리전에 생성하셨다면 아래의 <code>databaseURL</code>만 콘솔 주소로 수정한 뒤 저장하세요.
+    </p>
+    <textarea id="firebase-config-input" class="pixel-input" rows="9"></textarea>
+    <div id="fb-modal-msg" style="font-size:11px; margin:8px 0; color:var(--accent-green);"></div>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="pixel-btn" onclick="clearFirebaseConfig()">기본값 복원</button>
+      <button class="pixel-btn gold" onclick="saveFirebaseConfigFromUI()">저장 및 연결</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged,
+    updateProfile
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import {
+    getDatabase,
+    ref,
+    set,
+    get,
+    update,
+    onValue,
+    off,
+    remove,
+    onDisconnect
+  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  /* =========================================================================
+     1. FIREBASE 설정 & 상태 관리 (사용자 프로젝트 mario-7c09c 연결)
+  ========================================================================= */
+  const DEFAULT_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyAZjyqXycdos8LQBUh4calwjk7Hk7hD0ME",
+    authDomain: "mario-7c09c.firebaseapp.com",
+    databaseURL: "https://mario-7c09c-default-rtdb.firebaseio.com",
+    projectId: "mario-7c09c",
+    storageBucket: "mario-7c09c.firebasestorage.app",
+    messagingSenderId: "843654610749",
+    appId: "1:843654610749:web:6a507543613a5e5d9d4f54",
+    measurementId: "G-T0QK1ZDZZD"
+  };
+
+  let fbApp = null;
+  let fbAuth = null;
+  let fbDb = null;
+  let currentUser = null;
+
+  function getStoredFirebaseConfig() {
+    try {
+      const raw = localStorage.getItem('pixel_smash_fb_config');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.apiKey) return parsed;
+      }
+    } catch {}
+    return DEFAULT_FIREBASE_CONFIG;
+  }
+
+  function initFirebase() {
+    const config = getStoredFirebaseConfig();
+    const hintEl = document.getElementById('fb-status-hint');
+
+    if (location.protocol === 'file:') {
+      hintEl.innerHTML = '⚠ <b>file://</b>로 열려 있어 Firebase 로그인이 제한될 수 있습니다. VS Code <b>Live Server(localhost)</b>로 실행하세요.';
+      hintEl.style.color = 'var(--accent-gold)';
+      return false;
+    }
+
+    try {
+      fbApp = initializeApp(config);
+      try { getAnalytics(fbApp); } catch {}
+      fbAuth = getAuth(fbApp);
+      try {
+        fbDb = getDatabase(fbApp);
+      } catch (dbErr) {
+        console.warn('RTDB init warning:', dbErr);
+      }
+
+      hintEl.innerHTML = `✅ Firebase 연결됨 (프로젝트: <b>${config.projectId}</b>)<br>로그인 후 온라인 멀티플레이가 가능합니다.`;
+      hintEl.style.color = 'var(--accent-green)';
+
+      onAuthStateChanged(fbAuth, (user) => {
+        if (user) {
+          currentUser = {
+            uid: user.uid,
+            nickname: user.displayName || user.email.split('@')[0],
+            isGuest: false
+          };
+          onUserLoggedIn();
+        } else {
+          if (currentUser && !currentUser.isGuest) {
+            currentUser = null;
+            updateHeaderUser();
+            showScreen('auth-screen');
+          }
+        }
+      });
+      return true;
+    } catch (err) {
+      hintEl.textContent = '❌ Firebase 초기화 실패: ' + err.message;
+      hintEl.style.color = 'var(--accent-red)';
+      return false;
+    }
+  }
+
+  window.saveFirebaseConfigFromUI = () => {
+    const raw = document.getElementById('firebase-config-input').value.trim();
+    const msg = document.getElementById('fb-modal-msg');
+    try {
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        const fixed = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"');
+        parsed = JSON.parse(fixed);
+      }
+      if (!parsed.apiKey) throw new Error('apiKey가 필요합니다.');
+      if (!parsed.databaseURL && parsed.projectId) {
+        parsed.databaseURL = `https://${parsed.projectId}-default-rtdb.firebaseio.com`;
+      }
+      localStorage.setItem('pixel_smash_fb_config', JSON.stringify(parsed));
+      msg.style.color = 'var(--accent-green)';
+      msg.textContent = '저장 완료! 새로고침하여 적용합니다...';
+      setTimeout(() => location.reload(), 700);
+    } catch (e) {
+      msg.style.color = 'var(--accent-red)';
+      msg.textContent = '형식 오류: 올바른 JSON 형식으로 입력해주세요. (' + e.message + ')';
+    }
+  };
+
+  window.clearFirebaseConfig = () => {
+    localStorage.removeItem('pixel_smash_fb_config');
+    location.reload();
+  };
+
+  function translateFirebaseError(err) {
+    const code = err.code || '';
+    if (code === 'auth/operation-not-allowed') {
+      return 'Firebase 콘솔 → Authentication → 로그인 방법에서 [이메일/비밀번호]를 사용 설정해주세요.';
+    }
+    if (code === 'auth/email-already-in-use') return '이미 가입된 이메일입니다. 로그인 탭을 이용하세요.';
+    if (code === 'auth/invalid-email') return '올바른 이메일 형식을 입력해주세요.';
+    if (code === 'auth/weak-password') return '비밀번호는 6자 이상이어야 합니다.';
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      return '이메일 또는 비밀번호가 올바르지 않습니다.';
+    }
+    if (code === 'PERMISSION_DENIED' || (err.message && err.message.includes('Permission denied'))) {
+      return 'Realtime Database 권한 거부: 콘솔 → Realtime Database → 규칙에서 읽기/쓰기를 허용해주세요.';
+    }
+    return err.message || '알 수 없는 오류가 발생했습니다.';
+  }
+
+  /* =========================================================================
+     2. 로그인 / 회원가입 핸들러
+  ========================================================================= */
+  let authMode = 'login';
+  window.switchAuthTab = (mode) => {
+    authMode = mode;
+    document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+    document.getElementById('tab-register').classList.toggle('active', mode === 'register');
+    document.getElementById('auth-nickname-group').style.display = mode === 'register' ? 'block' : 'none';
+    document.getElementById('btn-auth-submit').textContent = mode === 'login' ? '로그인하기' : '회원가입 및 시작';
+    document.getElementById('auth-msg').textContent = '';
+  };
+
+  window.handleAuthSubmit = async () => {
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const nickname = document.getElementById('auth-nickname').value.trim();
+    const msg = document.getElementById('auth-msg');
+
+    if (!fbAuth) {
+      msg.textContent = 'Firebase가 연결되지 않았습니다. http://localhost 환경인지 확인하세요.';
+      return;
+    }
+    if (!email || !password) {
+      msg.textContent = '이메일과 비밀번호를 입력해주세요.';
+      return;
+    }
+
+    try {
+      msg.style.color = 'var(--accent-gold)';
+      msg.textContent = '서버와 통신 중...';
+      if (authMode === 'register') {
+        if (!nickname) {
+          msg.style.color = 'var(--accent-red)';
+          msg.textContent = '파이터 닉네임을 입력해주세요.';
+          return;
+        }
+        const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+        await updateProfile(cred.user, { displayName: nickname });
+        if (fbDb) {
+          try {
+            await set(ref(fbDb, `users/${cred.user.uid}`), {
+              nickname,
+              email,
+              wins: 0,
+              createdAt: Date.now()
+            });
+          } catch (dbErr) {
+            console.warn('유저 DB 기록 생략(규칙 미설정 등):', dbErr);
+          }
+        }
+        currentUser = { uid: cred.user.uid, nickname, isGuest: false };
+        onUserLoggedIn();
+      } else {
+        await signInWithEmailAndPassword(fbAuth, email, password);
+      }
+    } catch (err) {
+      msg.style.color = 'var(--accent-red)';
+      msg.textContent = translateFirebaseError(err);
+    }
+  };
+
+  window.handleLogout = async () => {
+    if (fbAuth && currentUser && !currentUser.isGuest) {
+      await signOut(fbAuth);
+    }
+    currentUser = null;
+    updateHeaderUser();
+    showScreen('auth-screen');
+  };
+
+  window.enterOfflineMode = () => {
+    currentUser = { uid: 'guest_' + Math.floor(Math.random()*9999), nickname: 'GUEST_PLAYER', isGuest: true };
+    onUserLoggedIn();
+  };
+
+  function onUserLoggedIn() {
+    updateHeaderUser();
+    showScreen('lobby-screen');
+  }
+
+  function updateHeaderUser() {
+    const badge = document.getElementById('user-display');
+    const logoutBtn = document.getElementById('btn-logout');
+    if (currentUser) {
+      badge.textContent = currentUser.isGuest ? 'OFFLINE GUEST' : `★ ${currentUser.nickname}`;
+      logoutBtn.style.display = 'inline-block';
+    } else {
+      badge.textContent = 'NOT LOGGED IN';
+      logoutBtn.style.display = 'none';
+    }
+  }
+
+  /* =========================================================================
+     3. 설정, 키 세팅 & CPU 난이도
+  ========================================================================= */
+  const DEFAULT_SETTINGS = {
+    sfx: true,
+    crt: true,
+    shake: true,
+    cpuDifficulty: 'normal',
+    p1: {
+      left: 'KeyA',
+      right: 'KeyD',
+      up: 'KeyW',
+      down: 'KeyS',
+      attack: 'KeyJ',
+      smash: 'KeyK',
+      special: 'KeyL',
+      shield: 'KeyU'
+    },
+    p2: {
+      left: 'ArrowLeft',
+      right: 'ArrowRight',
+      up: 'ArrowUp',
+      down: 'ArrowDown',
+      attack: 'Numpad1',
+      smash: 'Numpad2',
+      special: 'Numpad3',
+      shield: 'Numpad0'
+    }
+  };
+
+  const ACTION_LABELS = {
+    left: '왼쪽 이동',
+    right: '오른쪽 이동',
+    up: '점프 / 위',
+    down: '숙이기 / 아래',
+    attack: '일반 공격',
+    smash: '스매시 (차징)',
+    special: '필살기 (방향조합)',
+    shield: '실드 / 회피'
+  };
+
+  let gameSettings = loadSettings();
+  let listeningTarget = null;
+
+  function loadSettings() {
+    try {
+      const saved = localStorage.getItem('pixel_smash_settings');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          ...DEFAULT_SETTINGS,
+          ...parsed,
+          p1: { ...DEFAULT_SETTINGS.p1, ...(parsed.p1 || {}) },
+          p2: { ...DEFAULT_SETTINGS.p2, ...(parsed.p2 || {}) }
+        };
+      }
+    } catch {}
+    return JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  }
+
+  function saveSettings() {
+    localStorage.setItem('pixel_smash_settings', JSON.stringify(gameSettings));
+    document.body.classList.toggle('crt-enabled', gameSettings.crt);
+    updateDiffButtonsUI();
+    if (document.getElementById('game-screen').classList.contains('active')) {
+      renderAbilityBar();
+    }
+  }
+
+  function formatKeyCode(code) {
+    return code
+      .replace('Key', '')
+      .replace('Arrow', 'ARW_')
+      .replace('ShiftLeft', 'L-SHIFT')
+      .replace('ShiftRight', 'R-SHIFT')
+      .replace('Numpad', 'NUM');
+  }
+
+  window.setCpuDifficulty = (diff) => {
+    gameSettings.cpuDifficulty = diff;
+    saveSettings();
+    SoundEngine.play('select');
+    if (gameState && matchConfig.mode === 'cpu') {
+      document.getElementById('match-mode-badge').textContent = `1P VS CPU (${diff.toUpperCase()})`;
+    }
+  };
+
+  function updateDiffButtonsUI() {
+    ['easy', 'normal', 'hard'].forEach((d) => {
+      const active = gameSettings.cpuDifficulty === d;
+      const b1 = document.getElementById(`diff-${d}`);
+      const b2 = document.getElementById(`set-diff-${d}`);
+      if (b1) b1.classList.toggle('active-diff', active);
+      if (b2) b2.classList.toggle('active-diff', active);
+    });
+  }
+
+  function renderSettingsUI() {
+    ['p1', 'p2'].forEach((p) => {
+      const container = document.getElementById(`${p}-keybinds`);
+      container.innerHTML = '';
+      Object.keys(ACTION_LABELS).forEach((action) => {
+        const row = document.createElement('div');
+        row.className = 'keybind-row';
+        row.innerHTML = `<span>${ACTION_LABELS[action]}</span>`;
+        const btn = document.createElement('button');
+        btn.className = 'key-btn';
+        btn.textContent = formatKeyCode(gameSettings[p][action]);
+        btn.onclick = () => startKeyListen(p, action, btn);
+        row.appendChild(btn);
+        container.appendChild(row);
+      });
+    });
+
+    document.getElementById('toggle-sfx').textContent = gameSettings.sfx ? 'ON' : 'OFF';
+    document.getElementById('toggle-crt').textContent = gameSettings.crt ? 'ON' : 'OFF';
+    document.getElementById('toggle-shake').textContent = gameSettings.shake ? 'ON' : 'OFF';
+    updateDiffButtonsUI();
+  }
+
+  function startKeyListen(player, action, btn) {
+    if (listeningTarget) listeningTarget.btn.classList.remove('listening');
+    listeningTarget = { player, action, btn };
+    btn.classList.add('listening');
+    btn.textContent = 'PRESS KEY...';
+  }
+
+  window.applyPreset = (type) => {
+    if (type === 'wasd') {
+      gameSettings.p1 = { ...DEFAULT_SETTINGS.p1 };
+    } else if (type === 'arrows') {
+      gameSettings.p1 = {
+        left: 'ArrowLeft',
+        right: 'ArrowRight',
+        up: 'ArrowUp',
+        down: 'ArrowDown',
+        attack: 'KeyZ',
+        smash: 'KeyX',
+        special: 'KeyC',
+        shield: 'ShiftLeft'
+      };
+    }
+    saveSettings();
+    renderSettingsUI();
+    SoundEngine.play('select');
+  };
+
+  window.toggleSetting = (key) => {
+    gameSettings[key] = !gameSettings[key];
+    saveSettings();
+    renderSettingsUI();
+    SoundEngine.play('select');
+  };
+
+  window.openModal = (id) => {
+    if (id === 'settings-modal') renderSettingsUI();
+    if (id === 'firebase-modal') {
+      const cfg = getStoredFirebaseConfig();
+      document.getElementById('firebase-config-input').value = JSON.stringify(cfg, null, 2);
+    }
+    document.getElementById(id).classList.add('open');
+  };
+
+  window.closeModal = (id) => {
+    if (listeningTarget) {
+      listeningTarget.btn.classList.remove('listening');
+      listeningTarget = null;
+    }
+    document.getElementById(id).classList.remove('open');
+  };
+
+  /* =========================================================================
+     4. 8-BIT WEB AUDIO 레트로 사운드 엔진
+  ========================================================================= */
+  const SoundEngine = {
+    ctx: null,
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    play(type) {
+      if (!gameSettings.sfx) return;
+      this.init();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      switch (type) {
+        case 'select':
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.setValueAtTime(780, now + 0.05);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.12);
+          break;
+        case 'jump':
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.13);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now); osc.stop(now + 0.14);
+          break;
+        case 'swing':
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+          break;
+        case 'fireball':
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.11);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now); osc.stop(now + 0.12);
+          break;
+        case 'hit':
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.start(now); osc.stop(now + 0.15);
+          break;
+        case 'smash':
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(32, now + 0.28);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+          break;
+        case 'shield':
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.08);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+          break;
+        case 'ko':
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(400, now);
+          osc.frequency.exponentialRampToValueAtTime(30, now + 0.55);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+          osc.start(now); osc.stop(now + 0.58);
+          break;
+      }
+    }
+  };
+
+  /* =========================================================================
+     5. 픽셀 아트 도트 스프라이트 (마리오 & 팩맨)
+  ========================================================================= */
+  const FIGHTER_SPECS = {
+    mario: {
+      name: 'MARIO',
+      color: '#ff0000',
+      accent: '#ffff00',
+      speed: 4.5,
+      jumpPower: 11.7,
+      weight: 1.0,
+      abilities: {
+        smash: '파이어 스매시',
+        sideB: '파이어볼',
+        upB: '슈퍼 점프 펀치(복귀)',
+        downB: '마리오 토네이도'
+      },
+      palette: {
+        'R': '#ff0000', 'B': '#6b2e0c', 'S': '#e5994d',
+        'K': '#000000', 'L': '#0a3a75', 'Y': '#ffff00'
+      },
+      sprites: {
+        idle: [
+          '...RRRRR....',
+          '..RRRRRRRRR.',
+          '..BBBSSKS...',
+          '.BSBSSSKSSS.',
+          '.BSBBSSSBSSS',
+          '.BBSSSSBBBB.',
+          '...SSSSSSS..',
+          '..RRLRRR....',
+          '.RRRLRRLRRR.',
+          'RRRRLLLLRRRR',
+          'SSRLYLLYLRSS',
+          'SSSLLLLLLSSS',
+          'SSLLLLLLLLSS',
+          '..LLL..LLL..',
+          '.BBB....BBB.',
+          'BBBB....BBBB'
+        ],
+        run: [
+          '...RRRRR....',
+          '..RRRRRRRRR.',
+          '..BBBSSKS...',
+          '.BSBSSSKSSS.',
+          '.BSBBSSSBSSS',
+          '.BBSSSSBBBB.',
+          '...SSSSSSS..',
+          '..RRLRRR....',
+          '.RRRLRRLRRRS',
+          'SSRRLLLLRRR.',
+          '.S.RLYLLYL..',
+          '...LLLLLLL..',
+          '..LLLLLLLLL.',
+          '.LLL....LLL.',
+          'BBB......BBB',
+          '.BBBB...BBBB'
+        ],
+        attack: [
+          '...RRRRR....',
+          '..RRRRRRRRR.',
+          '..BBBSSKS...',
+          '.BSBSSSKSSS.',
+          '.BSBBSSSBSSS',
+          '.BBSSSSBBBB.',
+          '...SSSSSSS..',
+          '..RRLRRRRRSS',
+          '.RRRLRRLRRRR',
+          'RRRRLLLLRR..',
+          'SSRLYLLYLR..',
+          'SSSLLLLLL...',
+          'SSLLLLLLLL..',
+          '..LLL..LLL..',
+          '.BBB....BBB.',
+          'BBBB....BBBB'
+        ]
+      }
+    },
+    pacman: {
+      name: 'PAC-MAN',
+      color: '#ffef00',
+      accent: '#ff8800',
+      speed: 5.1,
+      jumpPower: 11.9,
+      weight: 0.94,
+      abilities: {
+        smash: '고스트 스매시',
+        sideB: '파워 펠릿 대시',
+        upB: '팩-점프 트램폴린(복귀)',
+        downB: '소화전 스탬프'
+      },
+      palette: { 'Y': '#ffef00' },
+      sprites: {
+        idle: [
+          '....YYYYY...',
+          '..YYYYYYYYY.',
+          '.YYYYYYYYYYY',
+          '.YYYYYYYYYYY',
+          'YYYYYYYYYY..',
+          'YYYYYYY.....',
+          'YYYYY.......',
+          'YYYYYYY.....',
+          'YYYYYYYYYY..',
+          '.YYYYYYYYYYY',
+          '.YYYYYYYYYYY',
+          '..YYYYYYYYY.',
+          '....YYYYY...'
+        ],
+        run: [
+          '....YYYYY...',
+          '..YYYYYYYYY.',
+          '.YYYYYYYYYYY',
+          '.YYYYYYYYYYY',
+          'YYYYYYYYYYYY',
+          'YYYYYYYYYY..',
+          'YYYYYYYY....',
+          'YYYYYYYYYY..',
+          'YYYYYYYYYYYY',
+          '.YYYYYYYYYYY',
+          '.YYYYYYYYYYY',
+          '..YYYYYYYYY.',
+          '....YYYYY...'
+        ],
+        attack: [
+          '....YYYYY...',
+          '..YYYYYYYYY.',
+          '.YYYYYYYYYYY',
+          'YYYYYYYYYY..',
+          'YYYYYYYY....',
+          'YYYYYY......',
+          'YYYY........',
+          'YYYYYY......',
+          'YYYYYYYY....',
+          'YYYYYYYYYY..',
+          '.YYYYYYYYYYY',
+          '..YYYYYYYYY.',
+          '....YYYYY...'
+        ]
+      }
+    }
+  };
+
+  function drawPixelSprite(ctx, charKey, animKey, cx, cy, scale, facing, flashWhite = false) {
+    const spec = FIGHTER_SPECS[charKey];
+    const grid = spec.sprites[animKey] || spec.sprites.idle;
+    const rows = grid.length;
+    const cols = grid[0].length;
+    const startX = Math.round(cx - (cols * scale) / 2);
+    const startY = Math.round(cy - (rows * scale) / 2);
+
+    ctx.save();
+    if (facing < 0) {
+      ctx.translate(cx * 2, 0);
+      ctx.scale(-1, 1);
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const ch = grid[r][c];
+        if (ch === '.') continue;
+        ctx.fillStyle = flashWhite ? '#ffffff' : (spec.palette[ch] || '#fff');
+        ctx.fillRect(startX + c * scale, startY + r * scale, scale, scale);
+      }
+    }
+    ctx.restore();
+  }
+
+  function renderCharPreviews() {
+    const mCvs = document.getElementById('preview-mario');
+    const mCtx = mCvs.getContext('2d');
+    mCtx.imageSmoothingEnabled = false;
+    mCtx.clearRect(0, 0, mCvs.width, mCvs.height);
+    drawPixelSprite(mCtx, 'mario', 'idle', 55, 55, 5.5, 1, false);
+
+    const pCvs = document.getElementById('preview-pacman');
+    const pCtx = pCvs.getContext('2d');
+    pCtx.imageSmoothingEnabled = false;
+    pCtx.clearRect(0, 0, pCvs.width, pCvs.height);
+    drawPixelSprite(pCtx, 'pacman', 'idle', 55, 55, 6.5, -1, false);
+  }
+
+  function renderAbilityBar() {
+    const bar = document.getElementById('ability-bar');
+    if (!bar) return;
+
+    const myCharKey = (matchConfig.mode === 'online' && !matchConfig.isHost)
+      ? matchConfig.p2Char
+      : matchConfig.p1Char;
+    const spec = FIGHTER_SPECS[myCharKey];
+    const k = gameSettings.p1;
+
+    const L = formatKeyCode(k.left);
+    const R = formatKeyCode(k.right);
+    const U = formatKeyCode(k.up);
+    const D = formatKeyCode(k.down);
+    const ATK = formatKeyCode(k.attack);
+    const SMASH = formatKeyCode(k.smash);
+    const SPEC = formatKeyCode(k.special);
+    const SHD = formatKeyCode(k.shield);
+
+    bar.innerHTML = `
+      <div class="ability-chip" style="border-color:${spec.color};">
+        <strong style="color:${spec.color};">${spec.name}</strong>
+      </div>
+      <div class="ability-chip"><span class="ability-key">${L}/${R}</span> 이동</div>
+      <div class="ability-chip"><span class="ability-key">${U}</span> 2단 점프</div>
+      <div class="ability-chip"><span class="ability-key">${ATK}</span> 일반공격(방향조합)</div>
+      <div class="ability-chip"><span class="ability-key smash">${SMASH}</span> ${spec.abilities.smash}</div>
+      <div class="ability-chip"><span class="ability-key spec">${SPEC}</span> ${spec.abilities.sideB}</div>
+      <div class="ability-chip"><span class="ability-key spec">${U}+${SPEC}</span> ${spec.abilities.upB}</div>
+      <div class="ability-chip"><span class="ability-key spec">${D}+${SPEC}</span> ${spec.abilities.downB}</div>
+      <div class="ability-chip"><span class="ability-key def">${SHD}</span> 실드 / 회피</div>
+    `;
+  }
+
+  /* =========================================================================
+     6. 로비 / 캐릭터 선택 / Firebase 멀티플레이어
+  ========================================================================= */
+  let matchConfig = {
+    mode: 'cpu',
+    p1Char: 'mario',
+    p2Char: 'pacman',
+    roomId: null,
+    isHost: true
+  };
+  let roomListenerRef = null;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  window.startLocalSetup = (mode) => {
+    SoundEngine.play('select');
+    matchConfig.mode = mode;
+    matchConfig.roomId = null;
+    matchConfig.isHost = true;
+    document.getElementById('room-code-banner').style.display = 'none';
+    document.getElementById('p2-cpu-toggle-box').style.display = 'block';
+    document.getElementById('cpu-diff-panel').style.display = mode === 'cpu' ? 'flex' : 'none';
+    document.getElementById('select-mode-label').textContent =
+      mode === 'cpu' ? '모드: 1P VS CPU (AI 봇)' : '모드: 1P VS 2P (로컬 키보드 대전)';
+    updateCharSelectUI();
+    updateDiffButtonsUI();
+    showScreen('char-select-screen');
+  };
+
+  window.selectCharacter = (charKey) => {
+    SoundEngine.play('select');
+    if (matchConfig.mode === 'online') {
+      if (matchConfig.isHost) {
+        matchConfig.p1Char = charKey;
+        update(ref(fbDb, `rooms/${matchConfig.roomId}`), { hostChar: charKey });
+      } else {
+        matchConfig.p2Char = charKey;
+        update(ref(fbDb, `rooms/${matchConfig.roomId}`), { guestChar: charKey });
+      }
+    } else {
+      matchConfig.p1Char = charKey;
+    }
+    updateCharSelectUI();
+  };
+
+  window.cycleOpponentChar = () => {
+    SoundEngine.play('select');
+    matchConfig.p2Char = matchConfig.p2Char === 'mario' ? 'pacman' : 'mario';
+    updateCharSelectUI();
+  };
+
+  function updateCharSelectUI() {
+    ['mario', 'pacman'].forEach((k) => {
+      const card = document.getElementById(`card-${k}`);
+      const p1Selected = matchConfig.p1Char === k;
+      const p2Selected = matchConfig.p2Char === k;
+      card.classList.remove('selected-p1', 'selected-p2', 'selected-both');
+      if (p1Selected && p2Selected) card.classList.add('selected-both');
+      else if (p1Selected) card.classList.add('selected-p1');
+      else if (p2Selected) card.classList.add('selected-p2');
+
+      document.getElementById(`tag-${k}-p1`).style.display = p1Selected ? 'block' : 'none';
+      document.getElementById(`tag-${k}-p2`).style.display = p2Selected ? 'block' : 'none';
+    });
+  }
+
+  window.createOnlineRoom = async () => {
+    const statusEl = document.getElementById('online-status-msg');
+    if (!fbDb || !currentUser || currentUser.isGuest) {
+      statusEl.textContent = '⚠ 온라인 멀티플레이어는 Firebase 로그인 후 이용 가능합니다.';
+      return;
+    }
+    try {
+      statusEl.textContent = '방 생성 중...';
+      const code = Math.floor(1000 + Math.random() * 9000).toString();
+      const roomRef = ref(fbDb, `rooms/${code}`);
+
+      await set(roomRef, {
+        hostUid: currentUser.uid,
+        hostName: currentUser.nickname,
+        hostChar: 'mario',
+        guestUid: null,
+        guestName: 'WAITING...',
+        guestChar: 'pacman',
+        status: 'waiting',
+        createdAt: Date.now()
+      });
+      onDisconnect(roomRef).remove();
+      statusEl.textContent = '';
+      setupOnlineRoomSession(code, true);
+    } catch (err) {
+      statusEl.textContent = '❌ ' + translateFirebaseError(err);
+    }
+  };
+
+  window.joinOnlineRoom = async () => {
+    const statusEl = document.getElementById('online-status-msg');
+    if (!fbDb || !currentUser || currentUser.isGuest) {
+      statusEl.textContent = '⚠ 온라인 멀티플레이어는 Firebase 로그인 후 이용 가능합니다.';
+      return;
+    }
+    const code = document.getElementById('join-room-code').value.trim().toUpperCase();
+    if (!code) {
+      statusEl.textContent = '방 코드를 입력하세요.';
+      return;
+    }
+    try {
+      statusEl.textContent = '방 찾는 중...';
+      const roomRef = ref(fbDb, `rooms/${code}`);
+      const snap = await get(roomRef);
+      if (!snap.exists()) {
+        statusEl.textContent = '존재하지 않는 방 코드입니다.';
+        return;
+      }
+      const data = snap.val();
+      if (data.guestUid && data.guestUid !== currentUser.uid) {
+        statusEl.textContent = '이미 인원이 가득 찬 방입니다.';
+        return;
+      }
+
+      await update(roomRef, {
+        guestUid: currentUser.uid,
+        guestName: currentUser.nickname,
+        status: 'select'
+      });
+      statusEl.textContent = '';
+      setupOnlineRoomSession(code, false);
+    } catch (err) {
+      statusEl.textContent = '❌ ' + translateFirebaseError(err);
+    }
+  };
+
+  function setupOnlineRoomSession(code, isHost) {
+    matchConfig.mode = 'online';
+    matchConfig.roomId = code;
+    matchConfig.isHost = isHost;
+    matchConfig.p1Char = 'mario';
+    matchConfig.p2Char = 'pacman';
+
+    document.getElementById('p2-cpu-toggle-box').style.display = 'none';
+    document.getElementById('cpu-diff-panel').style.display = 'none';
+    const banner = document.getElementById('room-code-banner');
+    banner.style.display = 'block';
+    document.getElementById('select-mode-label').textContent = isHost
+      ? '온라인 (HOST: P1) - 상대를 기다리는 중...'
+      : '온라인 (GUEST: P2) - 캐릭터를 선택하세요';
+    document.getElementById('btn-start-match').style.display = isHost ? 'inline-block' : 'none';
+
+    if (roomListenerRef) off(roomListenerRef);
+    roomListenerRef = ref(fbDb, `rooms/${code}`);
+    onValue(roomListenerRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data) {
+        if (document.getElementById('game-screen').classList.contains('active') ||
+            document.getElementById('char-select-screen').classList.contains('active')) {
+          alert('방이 종료되었습니다.');
+          leaveToLobby();
+        }
+        return;
+      }
+      matchConfig.p1Char = data.hostChar || 'mario';
+      matchConfig.p2Char = data.guestChar || 'pacman';
+      updateCharSelectUI();
+
+      banner.textContent = `방 코드: [ ${code} ] | P1: ${data.hostName} vs P2: ${data.guestName || '대기중'}`;
+      if (data.guestUid) {
+        document.getElementById('select-mode-label').textContent =
+          isHost ? '상대 입장 완료! READY TO SMASH 버튼을 누르세요!' : 'HOST가 게임을 시작하길 기다리는 중...';
+      }
+
+      if (data.status === 'playing' && !document.getElementById('game-screen').classList.contains('active')) {
+        startSmashEngine(data.hostName, data.guestName || 'P2');
+      }
+    });
+
+    showScreen('char-select-screen');
+  }
+
+  window.leaveToLobby = () => {
+    if (roomListenerRef) { off(roomListenerRef); roomListenerRef = null; }
+    if (matchConfig.mode === 'online' && matchConfig.isHost && matchConfig.roomId && fbDb) {
+      remove(ref(fbDb, `rooms/${matchConfig.roomId}`));
+    }
+    document.getElementById('btn-start-match').style.display = 'inline-block';
+    showScreen('lobby-screen');
+  };
+
+  window.launchMatch = async () => {
+    SoundEngine.play('select');
+    if (matchConfig.mode === 'online') {
+      if (!fbDb || !matchConfig.roomId) return;
+      const snap = await get(ref(fbDb, `rooms/${matchConfig.roomId}`));
+      if (!snap.val()?.guestUid) {
+        alert('아직 2P 상대가 입장하지 않았습니다!');
+        return;
+      }
+      await update(ref(fbDb, `rooms/${matchConfig.roomId}`), {
+        status: 'playing',
+        players: null,
+        hitEvents: null
+      });
+    } else {
+      const p1Name = currentUser ? currentUser.nickname : 'P1';
+      const p2Name = matchConfig.mode === 'cpu' ? `CPU(${gameSettings.cpuDifficulty.toUpperCase()})` : 'P2';
+      startSmashEngine(p1Name, p2Name);
+    }
+  };
+
+  /* =========================================================================
+     7. 슈퍼 스매시브라더스 물리 & 전투 엔진
+  ========================================================================= */
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const STAGE = {
+    platforms: [
+      { x: 180, y: 365, w: 600, h: 24, solid: true },
+      { x: 230, y: 270, w: 140, h: 10, solid: false },
+      { x: 590, y: 270, w: 140, h: 10, solid: false },
+      { x: 410, y: 185, w: 140, h: 10, solid: false }
+    ],
+    blastZone: { left: -90, right: 1050, top: -110, bottom: 590 }
+  };
+
+  const keysDown = new Set();
+  const keysJustPressed = new Set();
+
+  window.addEventListener('keydown', (e) => {
+    if (listeningTarget) {
+      e.preventDefault();
+      gameSettings[listeningTarget.player][listeningTarget.action] = e.code;
+      saveSettings();
+      listeningTarget.btn.classList.remove('listening');
+      listeningTarget = null;
+      renderSettingsUI();
+      SoundEngine.play('select');
+      return;
+    }
+    if (!keysDown.has(e.code)) keysJustPressed.add(e.code);
+    keysDown.add(e.code);
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keysDown.delete(e.code);
+  });
+
+  let gameLoopId = null;
+  let gameState = null;
+  let onlineSyncRefs = [];
+
+  class Fighter {
+    constructor(id, charKey, x, y, facing, displayName) {
+      this.id = id;
+      this.charKey = charKey;
+      this.spec = FIGHTER_SPECS[charKey];
+      this.displayName = displayName;
+
+      this.x = x;
+      this.y = y;
+      this.w = 36;
+      this.h = 46;
+      this.vx = 0;
+      this.vy = 0;
+      this.facing = facing;
+
+      this.percent = 0;
+      this.stocks = 3;
+      this.grounded = false;
+      this.jumpsLeft = 2;
+      this.dropThroughTimer = 0;
+
+      this.state = 'idle';
+      this.stateTimer = 0;
+      this.hitstun = 0;
+      this.invuln = 0;
+      this.shieldHp = 100;
+      this.smashCharge = 0;
+      this.upBUsed = false;
+
+      this.activeHitbox = null;
+      this.animFrame = 0;
+      this.aiCooldown = 0;
+    }
+
+    getInput(keymap) {
+      return {
+        left: keysDown.has(keymap.left),
+        right: keysDown.has(keymap.right),
+        up: keysDown.has(keymap.up),
+        down: keysDown.has(keymap.down),
+        jumpJust: keysJustPressed.has(keymap.up),
+        attackJust: keysJustPressed.has(keymap.attack),
+        smashHeld: keysDown.has(keymap.smash),
+        smashJust: keysJustPressed.has(keymap.smash),
+        specialJust: keysJustPressed.has(keymap.special),
+        shieldHeld: keysDown.has(keymap.shield),
+        shieldJust: keysJustPressed.has(keymap.shield)
+      };
+    }
+  }
+
+  function startSmashEngine(p1Name, p2Name) {
+    showScreen('game-screen');
+    if (gameLoopId) cancelAnimationFrame(gameLoopId);
+    cleanupOnlineListeners();
+
+    const p1 = new Fighter('p1', matchConfig.p1Char, 320, 300, 1, p1Name);
+    const p2 = new Fighter('p2', matchConfig.p2Char, 640, 300, -1, p2Name);
+
+    gameState = {
+      p1,
+      p2,
+      projectiles: [],
+      effects: [],
+      particles: [],
+      hitstop: 0,
+      shake: 0,
+      matchOver: false,
+      countdown: 120,
+      timerFrames: 180 * 60,
+      lastProcessedHitId: ''
+    };
+
+    document.getElementById('match-mode-badge').textContent =
+      matchConfig.mode === 'cpu' ? `1P VS CPU (${gameSettings.cpuDifficulty.toUpperCase()})` :
+      matchConfig.mode === 'local2p' ? '1P VS 2P' : `ONLINE [${matchConfig.roomId}]`;
+
+    document.getElementById('hud-p1-name').textContent = `${p1Name} · ${p1.spec.name}`;
+    document.getElementById('hud-p2-name').textContent = `${p2Name} · ${p2.spec.name}`;
+    updateHUD();
+    renderAbilityBar();
+
+    if (matchConfig.mode === 'online') {
+      setupOnlineMatchSync();
+    }
+
+    let lastTime = performance.now();
+    let accumulator = 0;
+    const STEP = 1000 / 60;
+
+    function loop(now) {
+      const dt = Math.min(now - lastTime, 50);
+      lastTime = now;
+      accumulator += dt;
+
+      while (accumulator >= STEP) {
+        updateGameFrame();
+        keysJustPressed.clear();
+        accumulator -= STEP;
+      }
+      renderGameFrame();
+      gameLoopId = requestAnimationFrame(loop);
+    }
+    gameLoopId = requestAnimationFrame(loop);
+  }
+
+  /* =========================================================================
+     8. 온라인 실시간 동기화 (Firebase RTDB)
+  ========================================================================= */
+  function setupOnlineMatchSync() {
+    const myKey = matchConfig.isHost ? 'p1' : 'p2';
+    const oppKey = matchConfig.isHost ? 'p2' : 'p1';
+    const oppRef = ref(fbDb, `rooms/${matchConfig.roomId}/players/${oppKey}`);
+    const hitRef = ref(fbDb, `rooms/${matchConfig.roomId}/hitEvents/${myKey}`);
+
+    onValue(oppRef, (snap) => {
+      const d = snap.val();
+      if (!d || !gameState) return;
+      const opp = gameState[oppKey];
+      opp.x = opp.x + (d.x - opp.x) * 0.55;
+      opp.y = opp.y + (d.y - opp.y) * 0.55;
+      opp.vx = d.vx;
+      opp.vy = d.vy;
+      opp.facing = d.facing;
+      opp.state = d.state;
+      opp.percent = d.percent;
+      opp.stocks = d.stocks;
+      opp.shieldHp = d.shieldHp;
+      opp.activeHitbox = d.activeHitbox || null;
+    });
+    onlineSyncRefs.push(oppRef);
+
+    onValue(hitRef, (snap) => {
+      const ev = snap.val();
+      if (!ev || !gameState || ev.id === gameState.lastProcessedHitId) return;
+      gameState.lastProcessedHitId = ev.id;
+      applyHitToFighter(gameState[myKey], ev);
+    });
+    onlineSyncRefs.push(hitRef);
+  }
+
+  let syncTick = 0;
+  function pushMyOnlineState() {
+    if (matchConfig.mode !== 'online' || !fbDb) return;
+    syncTick++;
+    if (syncTick % 2 !== 0) return;
+    const myKey = matchConfig.isHost ? 'p1' : 'p2';
+    const me = gameState[myKey];
+    set(ref(fbDb, `rooms/${matchConfig.roomId}/players/${myKey}`), {
+      x: Math.round(me.x * 10) / 10,
+      y: Math.round(me.y * 10) / 10,
+      vx: Math.round(me.vx * 10) / 10,
+      vy: Math.round(me.vy * 10) / 10,
+      facing: me.facing,
+      state: me.state,
+      percent: me.percent,
+      stocks: me.stocks,
+      shieldHp: Math.round(me.shieldHp),
+      activeHitbox: me.activeHitbox ? {
+        ox: me.activeHitbox.ox, oy: me.activeHitbox.oy,
+        w: me.activeHitbox.w, h: me.activeHitbox.h,
+        dmg: me.activeHitbox.dmg, baseKB: me.activeHitbox.baseKB,
+        scaling: me.activeHitbox.scaling, angle: me.activeHitbox.angle,
+        isSmash: !!me.activeHitbox.isSmash
+      } : null
+    });
+  }
+
+  function cleanupOnlineListeners() {
+    onlineSyncRefs.forEach(r => off(r));
+    onlineSyncRefs = [];
+  }
+
+  /* =========================================================================
+     9. 게임 프레임 업데이트 & CPU AI
+  ========================================================================= */
+  function updateGameFrame() {
+    const gs = gameState;
+    const banner = document.getElementById('game-banner');
+
+    if (gs.countdown > 0) {
+      gs.countdown--;
+      banner.style.display = 'block';
+      if (gs.countdown > 80) banner.textContent = '3';
+      else if (gs.countdown > 40) banner.textContent = '2';
+      else if (gs.countdown > 10) banner.textContent = '1';
+      else banner.textContent = 'GO!';
+      if (gs.countdown === 0) banner.style.display = 'none';
+      return;
+    }
+
+    if (gs.matchOver) return;
+
+    if (gs.timerFrames > 0) {
+      gs.timerFrames--;
+      const sec = Math.ceil(gs.timerFrames / 60);
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      document.getElementById('match-timer').textContent = `${m}:${s}`;
+    }
+
+    if (gs.hitstop > 0) {
+      gs.hitstop--;
+      updateParticles();
+      return;
+    }
+
+    if (gs.shake > 0) gs.shake *= 0.82;
+
+    if (matchConfig.mode === 'cpu') {
+      updateFighterControl(gs.p1, gs.p1.getInput(gameSettings.p1));
+      updateFighterControl(gs.p2, computeAIInput(gs.p2, gs.p1));
+      stepPhysics(gs.p1);
+      stepPhysics(gs.p2);
+    } else if (matchConfig.mode === 'local2p') {
+      updateFighterControl(gs.p1, gs.p1.getInput(gameSettings.p1));
+      updateFighterControl(gs.p2, gs.p2.getInput(gameSettings.p2));
+      stepPhysics(gs.p1);
+      stepPhysics(gs.p2);
+    } else if (matchConfig.mode === 'online') {
+      const myKey = matchConfig.isHost ? 'p1' : 'p2';
+      const me = gs[myKey];
+      updateFighterControl(me, me.getInput(gameSettings.p1));
+      stepPhysics(me);
+      pushMyOnlineState();
+    }
+
+    updateProjectiles();
+    updateEffects();
+    checkAttackCollisions();
+
+    checkKO(gs.p1);
+    if (matchConfig.mode !== 'online') checkKO(gs.p2);
+
+    updateParticles();
+    updateHUD();
+  }
+
+  function updateFighterControl(f, inp) {
+    if (f.invuln > 0) f.invuln--;
+    if (f.dropThroughTimer > 0) f.dropThroughTimer--;
+    if (f.aiCooldown > 0) f.aiCooldown--;
+    if (f.state !== 'shield' && f.shieldHp < 100) f.shieldHp = Math.min(100, f.shieldHp + 0.25);
+
+    if (f.state === 'respawn') {
+      f.stateTimer--;
+      f.vx = 0; f.vy = 0;
+      if (f.stateTimer <= 0 || inp.left || inp.right || inp.jumpJust) {
+        f.state = 'idle';
+      }
+      return;
+    }
+
+    if (f.hitstun > 0) {
+      f.hitstun--;
+      f.state = 'hitstun';
+      if (inp.left) f.vx -= 0.12;
+      if (inp.right) f.vx += 0.12;
+      if (f.hitstun === 0) f.state = 'idle';
+      return;
+    }
+
+    if (f.state === 'smash_charge') {
+      f.smashCharge = Math.min(45, f.smashCharge + 1);
+      f.vx *= 0.8;
+      if (!inp.smashHeld || f.smashCharge >= 45) {
+        triggerSmashRelease(f);
+      }
+      return;
+    }
+
+    if (f.state === 'attack' || f.state === 'special' || f.state === 'dodge') {
+      f.stateTimer--;
+      if (f.state === 'special') f.vx *= 0.94;
+      if (f.stateTimer <= 0) {
+        f.state = 'idle';
+        f.activeHitbox = null;
+      }
+      return;
+    }
+
+    if (inp.shieldHeld && f.grounded && f.shieldHp > 5) {
+      if (inp.left || inp.right) {
+        f.state = 'dodge';
+        f.stateTimer = 16;
+        f.invuln = 12;
+        f.facing = inp.left ? -1 : 1;
+        f.vx = f.facing * 8.5;
+        SoundEngine.play('swing');
+        return;
+      }
+      f.state = 'shield';
+      f.vx *= 0.75;
+      f.shieldHp -= 0.35;
+      if (f.shieldHp <= 0) {
+        f.hitstun = 90;
+        f.vy = -8;
+        SoundEngine.play('smash');
+      }
+      return;
+    } else if (f.state === 'shield') {
+      f.state = 'idle';
+    }
+
+    if (inp.shieldJust && !f.grounded) {
+      f.state = 'dodge';
+      f.stateTimer = 18;
+      f.invuln = 14;
+      f.vx *= 0.5;
+      f.vy *= 0.5;
+      SoundEngine.play('swing');
+      return;
+    }
+
+    const accel = f.grounded ? 0.9 : 0.58;
+    if (inp.left) {
+      f.vx = Math.max(-f.spec.speed, f.vx - accel);
+      if (f.grounded) f.facing = -1;
+    } else if (inp.right) {
+      f.vx = Math.min(f.spec.speed, f.vx + accel);
+      if (f.grounded) f.facing = 1;
+    } else {
+      f.vx *= f.grounded ? 0.76 : 0.94;
+    }
+
+    if (inp.jumpJust && f.jumpsLeft > 0) {
+      f.vy = -f.spec.jumpPower;
+      f.grounded = false;
+      f.jumpsLeft--;
+      SoundEngine.play('jump');
+      spawnParticles(f.x, f.y + f.h / 2, '#ffffff', 5, 2);
+    }
+
+    if (inp.down) {
+      if (f.grounded) {
+        f.dropThroughTimer = 14;
+        f.grounded = false;
+      } else if (f.vy > 0) {
+        f.vy = Math.min(f.vy + 0.9, 13.5);
+      }
+    }
+
+    if (inp.smashJust && f.grounded) {
+      f.state = 'smash_charge';
+      f.smashCharge = 0;
+      if (inp.left) f.facing = -1;
+      if (inp.right) f.facing = 1;
+      return;
+    }
+
+    if (inp.attackJust) {
+      triggerNormalAttack(f, inp);
+      return;
+    }
+
+    if (inp.specialJust) {
+      triggerSpecialAttack(f, inp);
+      return;
+    }
+
+    f.state = f.grounded ? (Math.abs(f.vx) > 0.6 ? 'run' : 'idle') : 'jump';
+    f.animFrame++;
+  }
+
+  function triggerNormalAttack(f, inp) {
+    f.state = 'attack';
+    f.stateTimer = 16;
+    if (inp.left) f.facing = -1;
+    if (inp.right) f.facing = 1;
+    SoundEngine.play('swing');
+
+    if (inp.up) {
+      f.activeHitbox = {
+        ox: f.facing * 8, oy: -34, w: 44, h: 38,
+        dmg: 9, baseKB: 5.5, scaling: 0.11, angle: -80, hitIds: new Set()
+      };
+    } else if (inp.down) {
+      f.activeHitbox = {
+        ox: f.facing * 26, oy: 12, w: 48, h: 24,
+        dmg: 8, baseKB: 4.5, scaling: 0.10, angle: -65, hitIds: new Set()
+      };
+    } else {
+      f.activeHitbox = {
+        ox: f.facing * 28, oy: -4, w: 48, h: 34,
+        dmg: 8, baseKB: 4.8, scaling: 0.10, angle: f.facing > 0 ? -35 : -145, hitIds: new Set()
+      };
+    }
+  }
+
+  function triggerSmashRelease(f) {
+    f.state = 'attack';
+    f.stateTimer = 24;
+    const mult = 1 + (f.smashCharge / 45) * 0.65;
+    SoundEngine.play('smash');
+
+    if (f.charKey === 'mario') {
+      spawnParticles(f.x + f.facing * 28, f.y, '#ff5500', 14, 5);
+    } else {
+      gameState.effects.push({
+        type: 'ghost',
+        x: f.x + f.facing * 36,
+        y: f.y - 6,
+        color: '#00f0ff',
+        life: 18
+      });
+    }
+
+    f.activeHitbox = {
+      ox: f.facing * 34, oy: -6, w: 58, h: 44,
+      dmg: Math.round(16 * mult),
+      baseKB: 7.5 * mult,
+      scaling: 0.165,
+      angle: f.facing > 0 ? -32 : -148,
+      isSmash: true,
+      hitIds: new Set()
+    };
+  }
+
+  function triggerSpecialAttack(f, inp) {
+    if (inp.up) {
+      if (f.upBUsed && !f.grounded) return;
+      f.upBUsed = true;
+      f.state = 'special';
+      f.stateTimer = 24;
+      f.jumpsLeft = 0;
+
+      if (f.charKey === 'mario') {
+        f.vy = -14.4;
+        f.vx = (inp.left ? -1 : inp.right ? 1 : f.facing) * 4.2;
+        if (inp.left) f.facing = -1;
+        if (inp.right) f.facing = 1;
+        SoundEngine.play('jump');
+        spawnParticles(f.x, f.y - 20, '#ffd700', 14, 5);
+        f.activeHitbox = {
+          ox: f.facing * 8, oy: -20, w: 42, h: 52,
+          dmg: 12, baseKB: 6.2, scaling: 0.125, angle: -82, hitIds: new Set()
+        };
+      } else {
+        gameState.effects.push({ type: 'trampoline', x: f.x, y: f.y + 24, life: 45 });
+        f.vy = -14.8;
+        f.vx = (inp.left ? -1 : inp.right ? 1 : f.facing) * 4.2;
+        if (inp.left) f.facing = -1;
+        if (inp.right) f.facing = 1;
+        SoundEngine.play('jump');
+        spawnParticles(f.x, f.y + 18, '#38b6ff', 10, 4);
+      }
+      return;
+    }
+
+    if (inp.down) {
+      f.state = 'special';
+      f.stateTimer = 26;
+      SoundEngine.play('smash');
+      if (f.charKey === 'mario') {
+        f.vy = -2.5;
+        spawnParticles(f.x, f.y, '#ff3b5c', 12, 4);
+        f.activeHitbox = {
+          ox: 0, oy: 0, w: 80, h: 48,
+          dmg: 12, baseKB: 6.2, scaling: 0.13, angle: -70, hitIds: new Set()
+        };
+      } else {
+        f.vy = 11.5;
+        spawnParticles(f.x, f.y + 10, '#ff3b5c', 12, 4);
+        f.activeHitbox = {
+          ox: 0, oy: 10, w: 78, h: 38,
+          dmg: 14, baseKB: 6.6, scaling: 0.14, angle: -75, hitIds: new Set()
+        };
+      }
+      return;
+    }
+
+    f.state = 'special';
+    f.stateTimer = 20;
+    if (inp.left) f.facing = -1;
+    if (inp.right) f.facing = 1;
+
+    if (f.charKey === 'mario') {
+      SoundEngine.play('fireball');
+      gameState.projectiles.push({
+        ownerId: f.id,
+        type: 'fireball',
+        x: f.x + f.facing * 24,
+        y: f.y,
+        vx: f.facing * 6.8,
+        vy: -2.0,
+        bounce: true,
+        life: 110,
+        dmg: 7,
+        baseKB: 4.0,
+        scaling: 0.08,
+        angle: f.facing > 0 ? -38 : -142,
+        color: '#ff6600'
+      });
+    } else {
+      f.vx = f.facing * 9.8;
+      f.vy = -1.2;
+      SoundEngine.play('swing');
+      spawnParticles(f.x, f.y, '#ffef00', 12, 4);
+      f.activeHitbox = {
+        ox: f.facing * 18, oy: 0, w: 48, h: 40,
+        dmg: 12, baseKB: 6.2, scaling: 0.13, angle: f.facing > 0 ? -35 : -145, hitIds: new Set()
+      };
+    }
+  }
+
+  function stepPhysics(f) {
+    if (f.state === 'respawn') return;
+
+    const prevBottom = f.y + f.h / 2;
+    f.vy = Math.min(f.vy + 0.56, 14);
+    f.x += f.vx;
+    f.y += f.vy;
+
+    if (f.hitstun > 0) {
+      f.vx *= 0.97;
+      if (Math.random() < 0.65) {
+        spawnParticles(f.x, f.y, '#dddddd', 1, 1.5);
+      }
+    }
+
+    f.grounded = false;
+    if (f.vy >= 0) {
+      const curBottom = f.y + f.h / 2;
+      for (const plat of STAGE.platforms) {
+        if (!plat.solid && f.dropThroughTimer > 0) continue;
+        const withinX = f.x + f.w * 0.35 > plat.x && f.x - f.w * 0.35 < plat.x + plat.w;
+        if (withinX && prevBottom <= plat.y + 8 && curBottom >= plat.y) {
+          f.y = plat.y - f.h / 2;
+          f.vy = 0;
+          f.grounded = true;
+          f.jumpsLeft = 2;
+          f.upBUsed = false;
+          break;
+        }
+      }
+    }
+  }
+
+  function updateProjectiles() {
+    const gs = gameState;
+    for (let i = gs.projectiles.length - 1; i >= 0; i--) {
+      const p = gs.projectiles[i];
+      if (p.bounce) {
+        p.vy += 0.35;
+        for (const plat of STAGE.platforms) {
+          if (p.vy > 0 && p.x > plat.x && p.x < plat.x + plat.w &&
+              p.y + 6 >= plat.y && p.y - 6 <= plat.y + 10) {
+            p.y = plat.y - 6;
+            p.vy = -5.6;
+          }
+        }
+      }
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+      if (p.life <= 0) gs.projectiles.splice(i, 1);
+    }
+  }
+
+  function updateEffects() {
+    const es = gameState.effects;
+    for (let i = es.length - 1; i >= 0; i--) {
+      es[i].life--;
+      if (es[i].life <= 0) es.splice(i, 1);
+    }
+  }
+
+  function checkAttackCollisions() {
+    const gs = gameState;
+    const pairs = [[gs.p1, gs.p2], [gs.p2, gs.p1]];
+
+    for (const [attacker, defender] of pairs) {
+      if (matchConfig.mode === 'online') {
+        const myKey = matchConfig.isHost ? 'p1' : 'p2';
+        if (attacker.id !== myKey) continue;
+      }
+
+      const hb = attacker.activeHitbox;
+      if (hb && !hb.hitIds?.has(defender.id)) {
+        const hx = attacker.x + hb.ox - hb.w / 2;
+        const hy = attacker.y + hb.oy - hb.h / 2;
+        if (rectsOverlap(hx, hy, hb.w, hb.h, defender.x - defender.w/2, defender.y - defender.h/2, defender.w, defender.h)) {
+          if (!hb.hitIds) hb.hitIds = new Set();
+          hb.hitIds.add(defender.id);
+          resolveHit(defender, hb);
+        }
+      }
+    }
+
+    for (let i = gs.projectiles.length - 1; i >= 0; i--) {
+      const p = gs.projectiles[i];
+      const target = p.ownerId === 'p1' ? gs.p2 : gs
